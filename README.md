@@ -12,6 +12,8 @@ python3 -m htn_starter.demo
 python3 -m unittest discover -s tests -v
 python3 -m htn_starter.runner
 python3 -m htn_starter.runner scenarios/03_new_raft.json
+python3 -m htn_starter.runner --mission repair_bridge_and_return
+python3 -m htn_starter.runner scenarios/05_camp_store.json --mission repair_bridge_and_return
 python3 -m htn_starter.runner --help
 ```
 
