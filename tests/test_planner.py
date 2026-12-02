@@ -4,11 +4,11 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from htn_starter.domain import METHODS
+from htn_starter.domain import METHODS, repair_bridge_and_return_goal
 from htn_starter.planner import greedy_plan, plan
 from htn_starter.scenarios import load_scenario
 from htn_starter.trace import Trace
-from htn_starter.validation import validate_plan
+from htn_starter.validation import PlanValidationError, validate_plan
 from htn_starter.world import State
 
 
@@ -138,3 +138,27 @@ class PlannerTests(unittest.TestCase):
         self.assertNotIn('move_to_riverbank', result)
         self.assertTrue(any('[backtrack] reach_island: reach_by_raft failed' in line
                             for line in trace.lines))
+
+    def test_repair_bridge_mission_with_usable_bridge(self):
+        state = State(bridge_usable=True)
+        result = plan(state, ['repair_bridge_and_return'], Trace())
+        self.assertEqual(result, [])
+        with self.assertRaises(PlanValidationError):
+            validate_plan(state, result)
+        validate_plan(state, result, goal=repair_bridge_and_return_goal)
+
+    def test_repair_bridge_mission_gathers_store_materials(self):
+        state = State(store_wood=2)
+        result = plan(state, ['repair_bridge_and_return'], Trace())
+        self.assertIsNotNone(result)
+        self.assertIn('gather_materials', result)
+        self.assertIn('repair_bridge', result)
+        self.assertLess(result.index('gather_materials'), result.index('repair_bridge'))
+        final = validate_plan(state, result, goal=repair_bridge_and_return_goal)
+        self.assertTrue(final.bridge_usable)
+        self.assertEqual(final.location, 'camp')
+
+    def test_repair_bridge_mission_fails_with_insufficient_wood(self):
+        state = State(wood=1)
+        result = plan(state, ['repair_bridge_and_return'], Trace())
+        self.assertIsNone(result)

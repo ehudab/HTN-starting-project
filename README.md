@@ -73,7 +73,15 @@ All begin at camp without collected supplies. The store is empty and no raft exi
 | `06_no_rope.json` | Usable bridge; no materials anywhere | Impossible |
 | `07_existing_raft.json` | Broken bridge; raft at riverbank; 0 wood, 1 rope | Solvable |
 
-To add a scenario, copy a JSON file, choose a descriptive filename and `name`, set `expected_solvable`, and edit all nine state fields. Keep exactly the three top-level keys shown in existing files. Run the runner with the new file path as its argument. The expected flag is evaluation metadata, never planner input. If you add files, update the simulator test that checks the seven-case public inventory, or keep custom cases in a separate directory.
+### Bonus scenarios
+
+| Scenario | Setup | What it checks |
+| --- | --- | --- |
+| `bonus/08_supplies_already_collected.json` | At camp with supplies already collected | An already-satisfied mission returns a valid empty plan; public scenarios start with supplies uncollected. |
+| `bonus/09_starting_on_island.json` | On the island with one rope and a usable bridge | Planning can start mid-mission, skip outbound travel, and return; public scenarios start at camp. |
+| `bonus/10_starting_at_riverbank.json` | At the riverbank with 2 wood, 1 rope, and a broken bridge | Location-aware planning avoids an unnecessary camp departure while backtracking from the tempting raft to bridge repair; public scenario 02 starts at camp. |
+
+To add a scenario, copy a JSON file, choose a descriptive filename and `name`, set `expected_solvable`, and edit all eight state fields. Keep exactly the three top-level keys shown in existing files. Run the runner with the new file path as its argument. The expected flag is evaluation metadata, never planner input. If you add files, update the simulator test that checks the seven-case public inventory, or keep custom cases in a separate directory.
 
 ## Remaining comparison and extension tasks
 
